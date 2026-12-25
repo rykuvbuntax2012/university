@@ -1,4 +1,4 @@
-program Console;
+﻿program Console;
 uses crt;
 
 const
@@ -14,7 +14,7 @@ var
   ch: char;
   running: boolean;
   a, b, integral1, integral2: real;
-  limitsReady, exactReady, numericalReady: boolean;
+  flaglimit, flag1, flag2: boolean;
 
 procedure Menu(current: integer);
 begin
@@ -66,9 +66,9 @@ begin
 
   a := Min(newLeft, newRight);
   b := Max(newLeft, newRight);
-  limitsReady := true;
-  exactReady := false;
-  numericalReady := false;
+  flaglimit := true;
+  flag1 := false;
+  flag2 := false;
   Writeln('Пределы сохранены. a = ', a, ', b = ', b);
 end;
 
@@ -84,7 +84,7 @@ begin
     if TryStrToInt(line.Trim, newCount) and (newCount > 0) then
     begin
       n := newCount;
-      numericalReady := false;
+      flag2 := false;
       Writeln('Количество прямоугольников сохранено.');
       exit;
     end;
@@ -105,7 +105,7 @@ end;
 
 procedure CalculateIntegral(x1, x2: real);
 begin
-  if not limitsReady then
+  if not flaglimit then
   begin
     Writeln('Сначала введи пределы.');
     exit;
@@ -116,8 +116,8 @@ begin
   else
     integral1 := Primitive(x2) - Primitive(x1);
 
-  exactReady := proverka_number(integral1);
-  if exactReady then
+  flag1 := proverka_number(integral1);
+  if flag1 then
     Writeln('Точное значение интеграла: ', integral1:0:15)
   else
     Writeln('Значение выходит за пределы.');
@@ -136,15 +136,15 @@ end;
 
 procedure integral_num(count: integer; x1, x2: real);
 begin
-  if not limitsReady or (count <= 0) then
+  if not flaglimit or (count <= 0) then
   begin
     Writeln('Сначала введи пределы и количество прямоугольников.');
     exit;
   end;
 
   integral2 := integral_pryamoygol(count, x1, x2);
-  numericalReady := proverka_number(integral2);
-  if numericalReady then
+  flag2 := proverka_number(integral2);
+  if flag2 then
     Writeln('Приближённое значение интеграла: ', integral2:0:8)
   else
     Writeln('Значение выходит за пределы.');
@@ -152,7 +152,7 @@ end;
 
 procedure PrintError(relative: boolean);
 begin
-  if not (exactReady and numericalReady) then
+  if not (flag1 and flag2) then
   begin
     Writeln('Сначала выполни расчёты в пунктах 2 и 4.');
     exit;
